@@ -1,0 +1,23 @@
+/**:
+  ros__parameters:
+    registration_method: "NDT_OMP"
+    ndt_resolution: 1.0
+    ndt_step_size: 0.1
+    ndt_num_threads: 4
+    ndt_max_iterations: 35
+    transform_epsilon: 0.01
+    score_threshold: 2.0
+    voxel_leaf_size: 0.05
+    scan_min_range: 0.2
+    scan_max_range: 40.0
+    use_pcd_map: true
+    map_path: ""            # launchが書き換える
+    set_initial_pose: false # RVizの 2D Pose Estimate で指定する
+    use_imu_preintegration: false
+    use_continuous_time_deskew: false
+    publish_tf: true
+    enable_map_odom_tf: true
+    use_odom_tf_prediction: true
+    global_frame_id: map
+    odom_frame_id: odom
+    base_frame_id: base_link

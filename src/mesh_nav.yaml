@@ -1,0 +1,54 @@
+move_base_flex:
+  ros__parameters:
+    global_frame: 'map'
+    robot_frame: 'base_link'
+    odom_topic: 'odom'
+    force_stop_at_goal: true
+    force_stop_on_cancel: true
+
+    planners: ['mesh_planner']
+    mesh_planner:
+      type: 'cvp_mesh_planner/CVPMeshPlanner'
+      cost_limit: 0.99
+
+    controllers: ['mesh_controller']
+    mesh_controller:
+      type: 'mesh_controller/MeshController'
+      lin_vel_factor: 0.3   # 最初は遅め
+      ang_vel_factor: 1.0
+    dist_tolerance: 0.2
+    angle_tolerance: 0.8
+
+    mesh_map:
+      mesh_part: '/'
+      mesh_working_part: 'mesh'
+      layers: ['border', 'height_diff', 'roughness', 'steepness', 'static_combination',
+               'static_inflation', 'obstacle', 'obstacle_inflation', 'final']
+      default_layer: 'final'
+      edge_cost_factor: 5.0
+      border: {type: 'mesh_layers/BorderLayer', border_cost: 1.0, threshold: 0.2}
+      height_diff: {type: 'mesh_layers/HeightDiffLayer', threshold: 0.2, radius: 0.4}
+      roughness: {type: 'mesh_layers/RoughnessLayer', threshold: 0.8}
+      steepness: {type: 'mesh_layers/SteepnessLayer', threshold: 0.52}
+      static_combination:
+        type: 'mesh_layers/AvgCombinationLayer'
+        inputs: ['border', 'roughness', 'steepness']
+      static_inflation:
+        type: 'mesh_layers/InflationLayer'
+        inputs: ['static_combination']
+        inscribed_radius: 0.4   # ロボットの半径に合わせる
+        inflation_radius: 1.0
+      obstacle:
+        type: 'mesh_layers/ObstacleLayer'
+        topic: '/cloud'
+        qos: 'BestEffort'
+        robot_height: 0.7
+        max_obstacle_dist: 10.0
+      obstacle_inflation:
+        type: 'mesh_layers/InflationLayer'
+        inputs: ['obstacle']
+        inscribed_radius: 0.4
+        inflation_radius: 1.0
+      final:
+        type: 'mesh_layers/MaxCombinationLayer'
+        inputs: ['static_inflation', 'obstacle_inflation', 'height_diff']
